@@ -15,7 +15,7 @@ public class SearchEngine {
             searchables[count] = searchable;
             count++;
         } else {
-            System.out.println("Невозможно добавить: поисковый движок заполнен");
+            throw new IllegalStateException("Поисковый движок заполнен");
         }
     }
 
@@ -23,14 +23,55 @@ public class SearchEngine {
         Searchable[] results = new Searchable[5];
         int found = 0;
 
-        for (Searchable searchable : searchables) {
-            if (searchable == null) continue;
+        for (int i = 0; i < count; i++) {
+            Searchable searchable = searchables[i];
             if (searchable.getSearchTerm().contains(query)) {
                 results[found] = searchable;
                 found++;
-                if (found == 5) break;
+                if (found == 5) {
+                    break;
+                }
             }
         }
         return results;
+    }
+
+    public Searchable findBestMatch(String search) throws BestResultNotFound {
+        if (search == null || search.isBlank()) {
+            throw new BestResultNotFound(search);
+        }
+
+        Searchable best = null;
+        int bestCount = 0;
+
+        for (int i = 0; i < count; i++) {
+            Searchable searchable = searchables[i];
+            if (searchable == null) {
+                continue;
+            }
+            int occurrences = countOccurrences(searchable.getSearchTerm(), search);
+            if (occurrences > bestCount) {
+                bestCount = occurrences;
+                best = searchable;
+            }
+        }
+
+        if (best == null) {
+            throw new BestResultNotFound(search);
+        }
+        return best;
+    }
+
+    private int countOccurrences(String str, String substring) {
+        int count = 0;
+        int index = 0;
+        int subIndex = str.indexOf(substring, index);
+
+        while (subIndex != -1) {
+            count++;
+            index = subIndex + substring.length();
+            subIndex = str.indexOf(substring, index);
+        }
+        return count;
     }
 }
