@@ -1,36 +1,31 @@
 package org.skypro.skyshop.engine;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.skypro.skyshop.search.Searchable;
 
 public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count = 0;
+    private final List<Searchable> searchables = new ArrayList<>();
 
-    public SearchEngine(int size) {
-        this.searchables = new Searchable[size];
+    public SearchEngine() {
     }
 
     public void add(Searchable searchable) {
-        if (count < searchables.length) {
-            searchables[count] = searchable;
-            count++;
-        } else {
-            throw new IllegalStateException("Поисковый движок заполнен");
+        if (searchable == null) {
+            throw new IllegalArgumentException("Searchable не может быть null");
         }
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int found = 0;
-
-        for (int i = 0; i < count; i++) {
-            Searchable searchable = searchables[i];
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new ArrayList<>();
+        if (query == null || query.isBlank()) {
+            return results;
+        }
+        for (Searchable searchable : searchables) {
             if (searchable.getSearchTerm().contains(query)) {
-                results[found] = searchable;
-                found++;
-                if (found == 5) {
-                    break;
-                }
+                results.add(searchable);
             }
         }
         return results;
@@ -40,22 +35,15 @@ public class SearchEngine {
         if (search == null || search.isBlank()) {
             throw new BestResultNotFound(search);
         }
-
         Searchable best = null;
         int bestCount = 0;
-
-        for (int i = 0; i < count; i++) {
-            Searchable searchable = searchables[i];
-            if (searchable == null) {
-                continue;
-            }
+        for (Searchable searchable : searchables) {
             int occurrences = countOccurrences(searchable.getSearchTerm(), search);
             if (occurrences > bestCount) {
                 bestCount = occurrences;
                 best = searchable;
             }
         }
-
         if (best == null) {
             throw new BestResultNotFound(search);
         }
@@ -66,7 +54,6 @@ public class SearchEngine {
         int count = 0;
         int index = 0;
         int subIndex = str.indexOf(substring, index);
-
         while (subIndex != -1) {
             count++;
             index = subIndex + substring.length();

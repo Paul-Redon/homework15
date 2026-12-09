@@ -1,5 +1,7 @@
 package org.skypro.skyshop;
 
+import java.util.List;
+
 import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
 import org.skypro.skyshop.engine.BestResultNotFound;
@@ -18,6 +20,7 @@ public class App {
         Product cheese = new DiscountedProduct("Сыр", 200, 20);
         Product meat = new FixPriceProduct("Мясо");
         Product fish = new DiscountedProduct("Рыба", 250, 10);
+        Product bread2 = new SimpleProduct("Хлеб", 60);
 
         ProductBasket basket = new ProductBasket();
         basket.addProduct(bread);
@@ -25,58 +28,43 @@ public class App {
         basket.addProduct(cheese);
         basket.addProduct(meat);
         basket.addProduct(fish);
+        basket.addProduct(bread2);
 
         System.out.println("~ Содержимое корзины ~");
         basket.printBasket();
 
-        System.out.println("~ Проверка невалидных данных ~");
+        System.out.println("~ Удаление существующего продукта 'Хлеб' ~");
+        List<Product> removed = basket.removeProductsByName("Хлеб");
+        System.out.println("Удалённые продукты:");
+        for (Product p : removed) {
+            System.out.println("  " + p);
+        }
+        System.out.println("Корзина после удаления:");
+        basket.printBasket();
 
+        System.out.println("~ Удаление несуществующего продукта 'Кефир' ~");
+        List<Product> removedEmpty = basket.removeProductsByName("Кефир");
+        if (removedEmpty.isEmpty()) {
+            System.out.println("Список пуст");
+        }
+        System.out.println("Корзина после попытки удаления:");
+        basket.printBasket();
+
+        System.out.println("~ Проверка невалидных данных ~");
         try {
             new SimpleProduct("", 100);
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка названия: " + e.getMessage());
         }
-
-        try {
-            new SimpleProduct("   ", 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка названия (пробелы): " + e.getMessage());
-        }
-
-        try {
-            new SimpleProduct(null, 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка названия (null): " + e.getMessage());
-        }
-
         try {
             new SimpleProduct("Кефир", 0);
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка цены: " + e.getMessage());
         }
-
-        try {
-            new SimpleProduct("Кефир", -10);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка цены (отрицательная): " + e.getMessage());
-        }
-
-        try {
-            new DiscountedProduct("Йогурт", 0, 10);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка базовой цены: " + e.getMessage());
-        }
-
-        try {
-            new DiscountedProduct("Йогурт", 100, -5);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка скидки (меньше 0): " + e.getMessage());
-        }
-
         try {
             new DiscountedProduct("Йогурт", 100, 150);
         } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка скидки (больше 100): " + e.getMessage());
+            System.out.println("Ошибка скидки: " + e.getMessage());
         }
 
         Article article1 = new Article(
@@ -92,7 +80,7 @@ public class App {
                 "Рыба богата омега-3 жирными кислотами, полезными для сердца. Рыба полезна."
         );
 
-        SearchEngine engine = new SearchEngine(20);
+        SearchEngine engine = new SearchEngine();
         engine.add(bread);
         engine.add(milk);
         engine.add(cheese);
@@ -105,21 +93,11 @@ public class App {
         System.out.println("~ Поиск: 'Хлеб' ~");
         printResults(engine.search("Хлеб"));
 
-        System.out.println("~ Лучший результат для 'Хлеб' ~");
-        try {
-            Searchable best = engine.findBestMatch("Хлеб");
-            System.out.println(best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        System.out.println("~ Поиск: 'полезн' ~");
+        printResults(engine.search("полезн"));
 
-        System.out.println("~ Лучший результат для 'Рыба' ~");
-        try {
-            Searchable best = engine.findBestMatch("Рыба");
-            System.out.println(best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        System.out.println("~ Поиск: 'несуществующий' ~");
+        printResults(engine.search("несуществующий"));
 
         System.out.println("~ Лучший результат для 'полезн' ~");
         try {
@@ -138,16 +116,13 @@ public class App {
         }
     }
 
-    private static void printResults(Searchable[] results) {
-        boolean found = false;
-        for (Searchable result : results) {
-            if (result != null) {
-                System.out.println(result.getStringRepresentation());
-                found = true;
-            }
-        }
-        if (!found) {
+    private static void printResults(List<Searchable> results) {
+        if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
+            return;
+        }
+        for (Searchable result : results) {
+            System.out.println(result.getStringRepresentation());
         }
     }
 }
