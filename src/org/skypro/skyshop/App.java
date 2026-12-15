@@ -1,6 +1,7 @@
 package org.skypro.skyshop;
 
 import java.util.List;
+import java.util.Map;
 
 import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
@@ -67,18 +68,9 @@ public class App {
             System.out.println("Ошибка скидки: " + e.getMessage());
         }
 
-        Article article1 = new Article(
-                "Польза хлеба",
-                "Хлеб — источник углеводов и витаминов группы B. Хлеб полезен."
-        );
-        Article article2 = new Article(
-                "Молочные продукты",
-                "Молоко и сыр содержат кальций, необходимый для костей."
-        );
-        Article article3 = new Article(
-                "Рыба и омега-3",
-                "Рыба богата омега-3 жирными кислотами, полезными для сердца. Рыба полезна."
-        );
+        Article article1 = new Article("Польза хлеба", "Хлеб — источник углеводов и витаминов группы B. Хлеб полезен.");
+        Article article2 = new Article("Молочные продукты", "Молоко и сыр содержат кальций, необходимый для костей.");
+        Article article3 = new Article("Рыба и омега-3", "Рыба богата омега-3 жирными кислотами, полезными для сердца. Рыба полезна.");
 
         SearchEngine engine = new SearchEngine();
         engine.add(bread);
@@ -116,13 +108,13 @@ public class App {
         }
     }
 
-    private static void printResults(List<Searchable> results) {
+    private static void printResults(Map<String, Searchable> results) {
         if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
             return;
         }
-        for (Searchable result : results) {
-            System.out.println(result.getStringRepresentation());
+        for (Map.Entry<String, Searchable> entry : results.entrySet()) {
+            System.out.println(entry.getKey() + " — " + entry.getValue().getStringRepresentation());
         }
     }
 }

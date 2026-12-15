@@ -1,50 +1,48 @@
 package org.skypro.skyshop.basket;
 
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.skypro.skyshop.product.Product;
 
 public class ProductBasket {
-    private final List<Product> products = new ArrayList<>();
+
+    private final Map<String, List<Product>> products = new HashMap<>();
 
     public void addProduct(Product product) {
         if (product == null) {
             throw new IllegalArgumentException("Продукт не может быть null");
         }
-        products.add(product);
+        products.computeIfAbsent(product.getName(), k -> new ArrayList<>()).add(product);
     }
 
     public List<Product> removeProductsByName(String name) {
-        List<Product> removed = new ArrayList<>();
         if (name == null) {
-            return removed;
+            return new ArrayList<>();
         }
-        Iterator<Product> iterator = products.iterator();
-        while (iterator.hasNext()) {
-            Product product = iterator.next();
-            if (product.getName().equals(name)) {
-                removed.add(product);
-                iterator.remove();
-            }
-        }
-        return removed;
+        List<Product> removed = products.remove(name);
+        return removed == null ? new ArrayList<>() : removed;
     }
 
     public int getTotalPrice() {
         int total = 0;
-        for (Product product : products) {
-            total += product.getPrice();
+        for (List<Product> list : products.values()) {
+            for (Product product : list) {
+                total += product.getPrice();
+            }
         }
         return total;
     }
 
     public int countSpecialProducts() {
         int count = 0;
-        for (Product product : products) {
-            if (product.isSpecial()) {
-                count++;
+        for (List<Product> list : products.values()) {
+            for (Product product : list) {
+                if (product.isSpecial()) {
+                    count++;
+                }
             }
         }
         return count;
@@ -55,20 +53,17 @@ public class ProductBasket {
             System.out.println("В корзине пусто");
             return;
         }
-        for (Product product : products) {
-            System.out.println(product);
+        for (List<Product> list : products.values()) {
+            for (Product product : list) {
+                System.out.println(product);
+            }
         }
         System.out.println("Итого: " + getTotalPrice());
         System.out.println("Специальных товаров: " + countSpecialProducts());
     }
 
     public boolean containsProductByName(String name) {
-        for (Product product : products) {
-            if (product.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
+        return name != null && products.containsKey(name);
     }
 
     public void clear() {
