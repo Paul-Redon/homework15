@@ -1,6 +1,7 @@
 package org.skypro.skyshop.basket;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +9,6 @@ import java.util.Map;
 import org.skypro.skyshop.product.Product;
 
 public class ProductBasket {
-
     private final Map<String, List<Product>> products = new HashMap<>();
 
     public void addProduct(Product product) {
@@ -27,25 +27,21 @@ public class ProductBasket {
     }
 
     public int getTotalPrice() {
-        int total = 0;
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
     public int countSpecialProducts() {
-        int count = 0;
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                if (product.isSpecial()) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        return getSpecialCount();
+    }
+
+    private int getSpecialCount() {
+        return (int) products.values().stream()
+                .flatMap(Collection::stream)
+                .filter(Product::isSpecial)
+                .count();
     }
 
     public void printBasket() {
@@ -53,13 +49,11 @@ public class ProductBasket {
             System.out.println("В корзине пусто");
             return;
         }
-        for (List<Product> list : products.values()) {
-            for (Product product : list) {
-                System.out.println(product);
-            }
-        }
+        products.values().stream()
+                .flatMap(Collection::stream)
+                .forEach(System.out::println);
         System.out.println("Итого: " + getTotalPrice());
-        System.out.println("Специальных товаров: " + countSpecialProducts());
+        System.out.println("Специальных товаров: " + getSpecialCount());
     }
 
     public boolean containsProductByName(String name) {

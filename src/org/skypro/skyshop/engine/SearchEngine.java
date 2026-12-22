@@ -3,6 +3,7 @@ package org.skypro.skyshop.engine;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.search.SearchableComparator;
@@ -21,16 +22,14 @@ public class SearchEngine {
     }
 
     public Set<Searchable> search(String query) {
-        Set<Searchable> results = new TreeSet<>(new SearchableComparator());
         if (query == null || query.isBlank()) {
-            return results;
+            return new TreeSet<>(new SearchableComparator());
         }
-        for (Searchable searchable : searchables) {
-            if (searchable.getSearchTerm().contains(query)) {
-                results.add(searchable);
-            }
-        }
-        return results;
+        return searchables.stream()
+                .filter(searchable -> searchable.getSearchTerm().contains(query))
+                .collect(Collectors.toCollection(
+                        () -> new TreeSet<>(new SearchableComparator())
+                ));
     }
 
     public Searchable findBestMatch(String search) throws BestResultNotFound {
